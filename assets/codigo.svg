@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="93" height="34" viewBox="0 0 93 34" role="img" aria-labelledby="title">
+  <title id="title">Código</title>
+  <rect x=".5" y=".5" width="92" height="33" rx="8" fill="#0a2235" stroke="#28495d"/>
+  <g transform="translate(11 7)"><path d="m5 5.7-4.5 4.3L5 14.3m10-8.6 4.5 4.3-4.5 4.3M12 3 8 17" stroke="#ffda99" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="39" y="22" fill="#f1f6fa" font-family="Arial, sans-serif" font-size="14" font-weight="600">Código</text>
+</svg>
