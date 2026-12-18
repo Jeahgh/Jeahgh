@@ -1,0 +1,93 @@
+name: Actividad del perfil
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/actividad.yml]
+  schedule:
+    - cron: '27 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: actualizar-actividad
+
+jobs:
+  perfil:
+    if: github.repository == 'Jeahgh/Jeahgh' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Consultar el calendario público de GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f query='
+            query {
+              user(login: "Jeahgh") {
+                contributionsCollection {
+                  contributionCalendar {
+                    totalContributions
+                    weeks { contributionDays { contributionCount } }
+                  }
+                }
+              }
+            }' > "$RUNNER_TEMP/calendario.json"
+
+      - name: Dibujar el resumen de los últimos doce meses
+        shell: python
+        run: |
+          import json
+          import os
+          from pathlib import Path
+
+          response = json.loads((Path(os.environ["RUNNER_TEMP"]) / "calendario.json").read_text())
+          calendar = response["data"]["user"]["contributionsCollection"]["contributionCalendar"]
+          weeks = [[d["contributionCount"] for d in w["contributionDays"]] for w in calendar["weeks"]]
+          days = [count for week in weeks for count in week]
+          if len(days) < 360 or sum(days) != calendar["totalContributions"]:
+              raise ValueError("El calendario está incompleto. Se conserva la tarjeta anterior.")
+
+          streak = best = 0
+          for count in days:
+              streak = streak + 1 if count else 0
+              best = max(best, streak)
+
+          active = sum(count > 0 for count in days)
+          metrics = [(sum(days), "Contribuciones"), (active, "Días activos"),
+                     (f"{best} día" if best == 1 else f"{best} días", "Mejor racha")]
+          summary = ", ".join(f"{label}: {value}" for value, label in metrics)
+          svg = [
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 158" width="660" height="158" role="img" aria-labelledby="title desc">',
+              f'<title id="title">{summary}</title>',
+              '<desc id="desc">Contribuciones semanales del último año, de izquierda a derecha.</desc>',
+              '<rect width="660" height="158" rx="10" fill="#0a2235"/>',
+              '<path d="M220 22v56 M440 22v56" stroke="#25475b"/>',
+              '<g text-anchor="middle" font-family="Arial, sans-serif">',
+          ]
+          for x, (value, label) in zip((110, 330, 550), metrics):
+              svg.append(f'<text x="{x}" y="47" fill="#ffe4ae" font-size="34" font-weight="700">{value}</text>')
+              svg.append(f'<text x="{x}" y="74" fill="#deedf3" font-size="17">{label}</text>')
+          svg.append('</g>')
+
+          totals = [sum(week) for week in weeks]
+          step = 608 / len(totals)
+          peak = max(totals) or 1
+          for i, count in enumerate(totals):
+              h = 2 + count * 43 / peak
+              color = "#ffb466" if count == peak else "#559bb6" if count else "#2a5064"
+              svg.append(f'<rect x="{26 + i * step:.2f}" y="{139 - h:.2f}" width="{step - 3:.2f}" height="{h:.2f}" rx="1.5" fill="{color}"><title>{count}</title></rect>')
+          svg.append('</svg>')
+          Path("assets/actividad.svg").write_text("\n".join(svg) + "\n", encoding="utf-8")
+
+      - name: Publicar solo si hay cambios en la tarjeta
+        run: |
+          git add -- assets/actividad.svg
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'Actualiza la actividad del perfil' -- assets/actividad.svg
+            git push origin HEAD:main
+          fi
