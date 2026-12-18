@@ -1,22 +1,28 @@
 <img src="./assets/portada.svg" width="100%" alt="Jean Guerrero · Ingeniería Civil Informática">
 
-**Santiago, Chile** &nbsp; · &nbsp; [LinkedIn](https://www.linkedin.com/in/Jeanmguerrero) &nbsp; · &nbsp; [Repositorios](https://github.com/Jeahgh?tab=repositories)
+<p>
+  <a href="https://www.linkedin.com/in/Jeanmguerrero"><img src="./assets/linkedin.svg" height="32" alt="LinkedIn"></a>
+  <a href="https://github.com/Jeahgh?tab=repositories"><img src="./assets/repositorios.svg" height="32" alt="Repositorios"></a>
+  <a href="https://github.com/Jeahgh/Jeahgh/blob/main/README.md?plain=1" title="Código de este README"><img src="./assets/codigo.svg" height="32" alt="Código del perfil"></a>
+</p>
 
-Desarrollo aplicaciones web y administro servidores Linux. Me interesan especialmente las **redes y la infraestructura en la nube**. Hice mi práctica en DevSecOps en la Municipalidad de Las Condes.
+**Infraestructura y sistemas** &nbsp; · &nbsp; Santiago, Chile  
+Administración de servidores Linux, despliegue de servicios con Docker e integración de APIs.
 
-Estudio Ingeniería Civil Informática en la **Universidad Andrés Bello**, donde soy ayudante de Cálculo y Probabilidad. También guío laboratorios de análisis de datos con Python y Pandas.
+### Proyectos
 
-## Proyectos destacados
-
-**[THEIA Triathlon Performance](https://theiasport.cl)** &nbsp; · &nbsp; [Código](https://github.com/Jeahgh/THEIA-LANDING)  
-Desarrollé el sitio y el panel de administración del club de triatlón con Next.js y PostgreSQL. Despliego la plataforma en mi propio servidor Ubuntu con Docker Compose.
+**[THEIA Triathlon Performance](https://github.com/Jeahgh/THEIA-LANDING)** &nbsp; · &nbsp; [Ver sitio ↗](https://theiasport.cl)  
+Plataforma para registrar atletas, publicar noticias y gestionar las competencias de un club de triatlón.  
+`Ubuntu Server` `Docker Compose` `Next.js` `PostgreSQL`
 
 **[CRM de FiNet y Cable Mágico](https://github.com/FSM-Finet-y-Cable-Magico/Team_8---CRM)**  
-Trabajé en equipo con React, TypeScript y NestJS. Simplifiqué el proceso para asociar varios servicios a un cliente y rediseñé las vistas de las órdenes de trabajo.
+CRM desarrollado en equipo para que un proveedor de internet (ISP) gestione clientes, servicios y órdenes de trabajo.  
+`TypeScript` `React` `NestJS` `Prisma`
 
-**[Garmin MCP Analytics](https://github.com/Jeahgh/garmin-mcp-analytics/blob/main/LOCAL_ANALYSIS.md)**  
-Amplié un servidor MCP para convertir el historial de Garmin Connect en informes visuales que comparan la distancia semanal con el promedio móvil de cuatro semanas.
+**[Garmin MCP Analytics](https://github.com/Jeahgh/garmin-mcp-analytics)** &nbsp; · &nbsp; [Guía de uso ↗](https://github.com/Jeahgh/garmin-mcp-analytics/blob/main/LOCAL_ANALYSIS.md)  
+Extensión de un servidor MCP que grafica la distancia semanal registrada en Garmin Connect y su promedio móvil de cuatro semanas.  
+`Node.js` `TypeScript` `MCP`
 
-## Actividad pública del último año
+### Actividad pública en GitHub
 
-<img src="./assets/actividad.svg" width="100%" alt="Contribuciones, días activos y mejor racha del último año. Cada barra representa una semana y el tono dorado destaca el máximo de contribuciones.">
+<img src="./assets/actividad.svg" width="100%" alt="Contribuciones, commits, pull requests y días activos de los últimos doce meses, incluido el mes en curso. Cada punto representa un día y cada calendario muestra el total mensual.">
