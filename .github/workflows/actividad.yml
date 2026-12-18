@@ -42,12 +42,11 @@ jobs:
               }
             }' > "$RUNNER_TEMP/calendario.json"
 
-      - name: Dibujar los últimos doce meses, incluido el mes en curso
+      - name: Resumir los últimos doce meses, incluido el mes en curso
         shell: python
         run: |
           import json
           import os
-          from collections import defaultdict
           from datetime import date
           from pathlib import Path
 
@@ -56,18 +55,15 @@ jobs:
           calendar = activity["contributionCalendar"]
           start = date.fromisoformat(activity["startedAt"][:10])
           end = date.fromisoformat(activity["endedAt"][:10])
-          months = defaultdict(list)
           days = {}
           for week in calendar["weeks"]:
               for day in week["contributionDays"]:
                   d = date.fromisoformat(day["date"])
                   if start <= d <= end:
                       days[d] = day["contributionCount"]
-          for d, n in sorted(days.items()):
-              months[d.year, d.month].append((d, n))
 
           total = sum(days.values())
-          if (len(days) != (end - start).days + 1 or len(months) != 12
+          if (len(days) != (end - start).days + 1 or len({(d.year, d.month) for d in days}) != 12
                   or total != calendar["totalContributions"]):
               raise ValueError("Calendario incompleto. Se conserva el gráfico anterior.")
 
@@ -77,43 +73,17 @@ jobs:
           names = "Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic".split()
           period = f"{names[start.month-1]} {start.year} – {names[end.month-1]} {end.year}"
           summary = ", ".join(f"{label}: {value}" for value, label in metrics)
-          colors = ["#244459", "#59aac9", "#9cdce4", "#ffb866"]
           svg = [
-              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 251" width="720" height="251" role="img" aria-labelledby="title desc">',
+              '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 96" width="720" height="96" role="img" aria-labelledby="title">',
               f'<title id="title">{period}. {summary}</title>',
-              '<desc id="desc">Contribuciones por mes. Un punto por día, de lunes a domingo, hasta hoy.</desc>',
-              '<rect width="720" height="251" rx="12" fill="#0a2235"/>',
+              '<rect width="720" height="96" rx="12" fill="#0a2235"/>',
               '<g text-anchor="middle" font-family="Arial, sans-serif">',
           ]
-
-          def text(x, y, label, size, color="#deedf3", weight=400, anchor="middle"):
-              svg.append(f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{label}</text>')
-
-          def dot(x, y, level, radius):
-              svg.append(f'<circle cx="{x}" cy="{y}" r="{radius}" fill="{colors[level]}"/>')
-
-          for x, (number, label) in zip((100, 276, 444, 620), metrics):
-              text(x, 46, number, 34, "#ffe4ae", 700)
-              text(x, 71, label, 17)
-
-          text(24, 115, "Contribuciones por mes", 18, "#f2f7fa", 700, "start")
-          text(696, 115, period, 16, "#adcad9", 400, "end")
-          for i, ((year, month), entries) in enumerate(months.items()):
-              x = 52 + i * 56
-              count = sum(n for d, n in entries)
-              text(x, 146, names[month-1], 15, "#adcad9")
-              offset = date(year, month, 1).weekday()
-              for d, n in entries:
-                  row, col = divmod(offset + d.day - 1, 7)
-                  level = (n > 0) + (n >= 3) + (n >= 6)
-                  dot(x + (col-3)*6, 159 + row*6, level, 2.35)
-              text(x, 210, count, 17, "#ffe4ae" if count else "#88a7b9", 700)
-
-          text(24, 236, "Contribuciones por día", 14, "#adcad9", 400, "start")
-          for i, label in enumerate(("0", "1–2", "3–5", "6+")):
-              x = 483 + i * 61
-              dot(x, 231, i, 5)
-              text(x+11, 236, label, 14, "#d1e0e7", 400, "start")
+          for x, (number, label) in zip((96, 272, 448, 624), metrics):
+              svg.append(f'<text x="{x}" y="46" font-size="34" font-weight="700" fill="#ffe4ae">{number}</text>')
+              svg.append(f'<text x="{x}" y="72" font-size="17" fill="#deedf3">{label}</text>')
+          for x in (184, 360, 536):
+              svg.append(f'<circle cx="{x}" cy="48" r="2.6" fill="#7897a9"/>')
           svg.append("</g></svg>")
           Path("assets/actividad.svg").write_text("\n".join(svg) + "\n", encoding="utf-8")
 
